@@ -1,8 +1,12 @@
 # JCI-campus-auto-login
 
+![License](https://img.shields.io/badge/License-MIT-green)
+![Platform](https://img.shields.io/badge/Platform-Windows-blue)
+![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE)
+
 校园网（Dr.COM / 哆点门户）**开机自动登录**工具。双击图形窗口、输一次账号密码，之后开机自动联网，**不需要任何编程知识**。
 
-## 特性
+## ✨ 特性
 
 - 🖱️ 图形界面安装，全程点鼠标，无黑框、无命令行
 - 📶 运营商下拉选择（移动 / 联通 / 电信），自动拼后缀，不用记 `@cmcc` 等
@@ -29,9 +33,9 @@
 
 ---
 
-## 快速开始（三步搞定）
+## 🚀 快速开始（三步搞定）
 
-1. **下载/解压**本仓库到本地。
+1. **下载/解压**本仓库到本地（见下方「下载教程」）。
 
 2. **双击 `安装.hta`**，在弹出的中文窗口里：
    - 输入账号（学号）
@@ -41,6 +45,20 @@
 3. 点 **「一键安装」**，看到绿色「✅ 安装成功」即完成。
 
 以后开机登录 Windows 就会自动联网。**装完后下载的文件夹可以直接删掉**，不影响使用。
+
+---
+
+## 📥 下载教程（零基础同学看这里）
+
+不用注册账号、不用装任何软件，按下面操作即可：
+
+1. 打开仓库页面：<https://github.com/1579231583/JCI-campus-auto-login>
+2. 点页面右侧绿色的 **「Code」** 按钮 → 点 **「Download ZIP」**
+3. 浏览器会下载一个 `.zip` 压缩包
+4. **右键**这个 zip → 「**全部解压缩**」（解压出一个 `JCI-campus-auto-login` 文件夹）
+5. 打开文件夹，双击 `安装.hta`
+
+> ⚠️ 一定要**先解压**再操作，不要在压缩包预览窗口里直接点文件。
 
 ## 运营商后缀
 
@@ -54,7 +72,7 @@
 
 ---
 
-## 常见问题（FAQ）
+## ❓ 常见问题（FAQ）
 
 ### 重启后还是没网？
 
@@ -99,25 +117,46 @@
 
 ---
 
-## 文件说明
+## 📁 项目结构
 
-| 文件 | 作用 |
-|---|---|
-| `安装.hta` | 图形安装入口（小白双击这个） |
-| `install.ps1` / `uninstall.ps1` | 安装/卸载逻辑（被图形界面调用） |
-| `campus-login.ps1` | 主脚本（检测 + 登录） |
-| `run-hidden.vbs` | 无窗口启动器 |
-| `config.example.json` | 配置模板（高级参数） |
+```
+JCI-campus-auto-login/
+├─ 安装.hta               # 图形安装入口（小白双击这个）
+├─ install.ps1            # 安装逻辑（写配置 + 加密密码 + 注册任务）
+├─ uninstall.ps1          # 卸载逻辑
+├─ campus-login.ps1       # 主脚本（检测在线状态 + 登录）
+├─ run-hidden.vbs         # 无窗口启动器（防黑框闪烁）
+├─ config.example.json    # 配置模板（高级参数）
+├─ .gitignore             # 排除 config.json / password.enc / 日志
+├─ README.md
+└─ LICENSE
+```
 
-> `config.json`、`password.enc` 在安装后生成到系统目录，不在项目文件夹里，且已在 `.gitignore` 排除。
+> 安装后，`config.json`、`password.enc`、`login.log` 会生成到系统目录 `%LOCALAPPDATA%\JCICampusAutoLogin\`，不会出现在项目文件夹里。
 
-## 安全与免责声明
+---
+
+## 🔧 技术说明
+
+**工作原理**：计划任务在用户登录时触发，脚本先请求 Dr.COM 门户的 `chkstatus` 接口检测是否已在线；若离线，则调用门户的登录接口提交账号密码完成认证。
+
+**密码安全**：密码通过 Windows **DPAPI**（数据保护 API）加密存储为 `password.enc`，密文与「本机 + 当前 Windows 账户」绑定，其他机器或账户无法解密，磁盘上不出现明文。
+
+**技术栈**：PowerShell 5.1 + HTA（图形界面）+ VBScript（静默启动）+ Windows 任务计划程序。
+
+**平台**：仅支持 Windows（PowerShell 5.1 为系统自带）。
+
+**适用范围**：针对 Dr.COM（哆点）门户、`login_method=1`（明文密码）的认证方式。学校若更换认证系统或认证方式，可能需要适配。
+
+---
+
+## 🔒 安全与免责声明
 
 - 本工具**仅用于登录你本人的校园网账号**，不涉及破解、盗用或绕过计费。
-- 密码经 Windows DPAPI 加密，仅当前账户可解密；请勿把 `config.json` 或 `password.enc` 提交到仓库。
+- 密码经 Windows DPAPI 加密，仅当前账户可解密；请勿把 `config.json` 或 `password.enc` 分享或提交到仓库（`.gitignore` 已排除）。
 - 本工具针对 Dr.COM 门户；学校更换认证系统后可能失效。
 - 本软件按「现状」提供，使用风险自负。
 
 ## License
 
-MIT
+[MIT](LICENSE)
