@@ -1,0 +1,9 @@
+# Local config (may contain personal account info)
+config.json
+
+# DPAPI-encrypted password (machine + user bound, do NOT commit)
+password.enc
+
+# Logs and temp files
+*.log
+*.tmp

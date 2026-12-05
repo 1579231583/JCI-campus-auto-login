@@ -1,0 +1,108 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>校园网自动登录 · 安装</title>
+<hta:application id="app" applicationname="JCICampusAutoLogin"
+  border="dialog" borderstyle="normal" caption="yes" contextmenu="no"
+  innerborder="yes" maximizebutton="no" minimizebutton="yes" navigable="no"
+  scroll="no" selection="no" showintaskbar="yes" singleinstance="yes" sysmenu="yes"
+  windowstate="normal" />
+<style>
+  body { font-family:"Microsoft YaHei","微软雅黑",sans-serif; background:#f6f7f9; color:#222; padding:26px 30px; width:340px; margin:0; }
+  h1 { font-size:20px; margin:0 0 2px; }
+  .sub { color:#999; font-size:12px; margin:0 0 20px; }
+  .row { margin-bottom:14px; }
+  label { display:block; font-size:13px; margin-bottom:6px; color:#333; }
+  input, select { width:100%; box-sizing:border-box; padding:9px 11px; font-size:14px; border:1px solid #d0d4da; border-radius:5px; background:#fff; }
+  input:focus, select:focus { outline:none; border-color:#2f80ed; }
+  .btns { margin-top:6px; }
+  .btn { display:inline-block; padding:10px 20px; font-size:14px; border:none; border-radius:5px; cursor:pointer; margin-right:10px; }
+  .btn-install { background:#2f80ed; color:#fff; }
+  .btn-install:hover { background:#256bd0; }
+  .btn-uninstall { background:#e7e9ec; color:#666; }
+  .btn-uninstall:hover { background:#d8dbe0; }
+  #status { margin-top:16px; font-size:13px; min-height:18px; line-height:1.5; }
+  .ok { color:#179c4b; }
+  .error { color:#d0021b; }
+</style>
+</head>
+<body>
+  <h1>校园网自动登录</h1>
+  <p class="sub">一次安装，开机自动联网</p>
+
+  <div class="row">
+    <label>账号（学号）</label>
+    <input id="username" type="text" placeholder="例如 231070102124">
+  </div>
+  <div class="row">
+    <label>运营商</label>
+    <select id="isp">
+      <option value="@cmcc">移动</option>
+      <option value="@lt">联通</option>
+      <option value="@dx">电信</option>
+    </select>
+  </div>
+  <div class="row">
+    <label>密码</label>
+    <input id="password" type="password" placeholder="输入校园网密码">
+  </div>
+
+  <div class="btns">
+    <button class="btn btn-install" onclick="doInstall()">一键安装</button>
+    <button class="btn btn-uninstall" onclick="doUninstall()">卸载</button>
+  </div>
+  <div id="status"></div>
+
+<script language="javascript">
+  function scriptDir() {
+    var fso = new ActiveXObject("Scripting.FileSystemObject");
+    var p = location.href.replace(/^file:\/{2,3}/i, "");
+    p = decodeURIComponent(p);
+    p = p.replace(/\//g, "\\");
+    return fso.GetParentFolderName(p);
+  }
+
+  function setStatus(msg, cls) {
+    var el = document.getElementById("status");
+    el.innerHTML = msg;
+    el.className = cls || "";
+  }
+
+  function runPs(script) {
+    var shell = new ActiveXObject("WScript.Shell");
+    var cmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + scriptDir() + '\\' + script + '"';
+    return shell.Exec(cmd);
+  }
+
+  function doInstall() {
+    var user = document.getElementById("username").value.replace(/^\s+|\s+$/g, "");
+    var pwd  = document.getElementById("password").value;
+    var suffix = document.getElementById("isp").value;
+    if (!user) { setStatus("请填写账号", "error"); return; }
+    if (!pwd)  { setStatus("请填写密码", "error"); return; }
+    setStatus("正在安装，请稍候…", "");
+    var exec = runPs("install.ps1");
+    exec.StdIn.WriteLine(user + suffix);
+    exec.StdIn.WriteLine(pwd);
+    exec.StdIn.Close();
+    var out = exec.StdOut.ReadAll();
+    var err = exec.StdErr.ReadAll();
+    if (out.indexOf("OK") >= 0) {
+      setStatus("✅ 安装成功！以后开机自动登录校园网。", "ok");
+    } else {
+      setStatus("安装失败：" + (err || out || "请重试"), "error");
+    }
+  }
+
+  function doUninstall() {
+    if (!confirm("确定要卸载吗？卸载后开机将不再自动登录。")) { return; }
+    setStatus("正在卸载，请稍候…", "");
+    var exec = runPs("uninstall.ps1");
+    exec.StdIn.Close();
+    exec.StdOut.ReadAll();
+    setStatus("已卸载。", "ok");
+  }
+</script>
+</body>
+</html>

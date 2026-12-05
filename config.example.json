@@ -1,0 +1,11 @@
+{
+  "portal": "172.29.0.2",
+  "port": 801,
+  "username": "YOUR_STUDENT_ID@cmcc",
+  "accountPrefix": ",0,",
+  "maxRetries": 5,
+  "retryIntervalSec": 8,
+  "timeoutSec": 8,
+  "networkWaitMinutes": 5,
+  "logMaxSizeMb": 1
+}
